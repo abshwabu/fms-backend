@@ -19,6 +19,7 @@ func SetupUserRoutes(r *mux.Router) {
 
 	// User routes
 	userRoutes := r.PathPrefix("/users").Subrouter()
+	userRoutes.HandleFunc("", userController.ListUsers).Methods("GET")
 	userRoutes.HandleFunc("/register", userController.Register).Methods("POST")
 	userRoutes.HandleFunc("/login", userController.Login).Methods("POST")
 
@@ -26,4 +27,16 @@ func SetupUserRoutes(r *mux.Router) {
 	protectedUserRoutes := userRoutes.PathPrefix("/profile").Subrouter()
 	protectedUserRoutes.HandleFunc("", userController.UserProfile).Methods("GET") // Assuming UserProfile handler exists in controller
 	protectedUserRoutes.Use(infrastructure.JWTMiddleware)
+}
+
+// SetupBudgetRoutes registers budget-related routes and wires dependencies.
+func SetupBudgetRoutes(r *mux.Router) {
+	budgetRepo := repositories.NewBudgetRepository(infrastructure.DB)
+	budgetUsecase := usecases.NewBudgetUsecase(budgetRepo)
+	budgetController := controllers.NewBudgetController(budgetUsecase)
+
+	budgetRoutes := r.PathPrefix("/budgets").Subrouter()
+	budgetRoutes.HandleFunc("", budgetController.ListBudgets).Methods("GET")
+	budgetRoutes.HandleFunc("", budgetController.CreateBudget).Methods("POST")
+	budgetRoutes.HandleFunc("/{id}", budgetController.GetBudget).Methods("GET")
 }

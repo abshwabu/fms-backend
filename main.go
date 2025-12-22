@@ -17,6 +17,7 @@ func main() {
 
 	routers.SetupUserRoutes(r)
 	// Add other routes here (budget, cash request, expense, report)
+	routers.SetupBudgetRoutes(r)
 
-	log.Fatal(http.ListenAndServe(":8080", r))
+	log.Fatal(http.ListenAndServe(":8081", r))
 }

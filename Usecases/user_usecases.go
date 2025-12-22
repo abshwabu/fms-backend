@@ -15,6 +15,7 @@ type UserUsecase interface {
 	Register(username, password, role string) (*domain.User, error)
 	Login(username, password string) (string, error)
 	GetUserByID(id string) (*domain.User, error)
+	GetAllUsers() ([]domain.User, error)
 }
 
 type userUsecase struct {
@@ -93,4 +94,8 @@ func (u *userUsecase) GetUserByID(id string) (*domain.User, error) {
 		return nil, err
 	}
 	return u.userRepository.GetUserByID(oid)
+}
+
+func (u *userUsecase) GetAllUsers() ([]domain.User, error) {
+	return u.userRepository.GetAllUsers()
 }

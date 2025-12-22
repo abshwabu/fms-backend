@@ -17,6 +17,7 @@ type UserRepository interface {
 	CreateUser(user *domain.User) error
 	GetUserByUsername(username string) (*domain.User, error)
 	GetUserByID(id primitive.ObjectID) (*domain.User, error)
+	GetAllUsers() ([]domain.User, error)
 }
 
 type userRepository struct {
@@ -58,4 +59,25 @@ func (r *userRepository) GetUserByID(id primitive.ObjectID) (*domain.User, error
 		return nil, err
 	}
 	return &user, nil
+}
+
+func (r *userRepository) GetAllUsers() ([]domain.User, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	cursor, err := r.collection.Find(ctx, bson.M{})
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+
+	var results []domain.User
+	for cursor.Next(ctx) {
+		var u domain.User
+		if err := cursor.Decode(&u); err != nil {
+			return nil, err
+		}
+		results = append(results, u)
+	}
+	return results, nil
 }

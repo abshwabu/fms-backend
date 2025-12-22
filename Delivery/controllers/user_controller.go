@@ -83,3 +83,15 @@ func (c *UserController) UserProfile(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(user)
 }
+
+// ListUsers returns all users (no auth by default; add middleware if desired)
+func (c *UserController) ListUsers(w http.ResponseWriter, r *http.Request) {
+	users, err := c.userUsecase.GetAllUsers()
+	if err != nil {
+		http.Error(w, "Failed to fetch users", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(users)
+}
