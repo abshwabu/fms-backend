@@ -1,11 +1,12 @@
 package infrastructure
 
 import (
-	"fms/Domain"
+	domain "fms/Domain"
+	"fmt"
 	"os"
 	"time"
-	"fmt"
-	"github.com/dgrijalva/jwt-go"
+
+	"github.com/golang-jwt/jwt/v4"
 )
 
 type JWTService interface {
@@ -15,7 +16,7 @@ type JWTService interface {
 
 type jwtService struct {
 	secretKey string
-	expiry time.Duration
+	expiry    time.Duration
 }
 
 func NewJWTService() JWTService {
@@ -37,7 +38,7 @@ func (s *jwtService) GenerateToken(user *domain.User) (string, error) {
 	claims := jwt.MapClaims{
 		"authorized": true,
 		"user_id":    user.ID.Hex(),
-		"username":   user.Username,
+		"username":   user.Name,
 		"role":       user.Role,
 		"exp":        time.Now().Add(s.expiry).Unix(),
 	}

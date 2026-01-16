@@ -47,8 +47,17 @@ func JWTMiddleware(next http.Handler) http.Handler {
 			return
 		}
 
+		role, ok := claims["role"].(string)
+		if !ok {
+			role = "Staff"
+		}
+
+		// Normalize role to canonical form (e.g., "Finance", "Admin", "Staff")
+		role = strings.Title(strings.ToLower(strings.TrimSpace(role)))
+
 		// Put only the user ID into context. Handlers may fetch the full user if needed.
 		ctx := context.WithValue(r.Context(), "user_id", userID)
+		ctx = context.WithValue(ctx, "role", role)
 		r = r.WithContext(ctx)
 
 		next.ServeHTTP(w, r)

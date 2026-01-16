@@ -15,9 +15,11 @@ type expenseUseCase struct {
 	timeout       time.Duration
 }
 
-func NewExpenseUseCase(repo Domain.ExpenseRepository) Domain.ExpenseUseCase {
+func NewExpenseUseCase(repo Domain.ExpenseRepository, budgetService Domain.BudgetService) Domain.ExpenseUseCase {
 	return &expenseUseCase{
-		expenseRepo: repo,
+		expenseRepo:   repo,
+		budgetService: budgetService,
+		timeout:       5 * time.Second,
 	}
 }
 
@@ -65,25 +67,42 @@ func (u *expenseUseCase) VerifyExpense(expenseID string, verifierID string, acti
 		return u.expenseRepo.Update(expense)
 	}
 
-	// IF APPROVING:
-	// 1. Check if budget has money
 	hasFunds, err := u.budgetService.CheckAvailability(expense.BudgetID, expense.Amount)
 	if !hasFunds {
 		return errors.New("insufficient budget funds")
 	}
 
-	// 2. Deduct money 
 	err = u.budgetService.DeductFunds(expense.BudgetID, expense.Amount)
 	if err != nil {
 		return errors.New("failed to update budget")
 	}
 
-	// 3. Mark expense as verified
 	verifierObj, _ := primitive.ObjectIDFromHex(verifierID)
 	now := time.Now()
 	expense.Status = "verified"
 	expense.VerifiedBy = &verifierObj
 	expense.VerifiedAt = &now
+
+	return u.expenseRepo.Update(expense)
+}
+
+func (u *expenseUseCase) GetTotalSpending() ([]primitive.M, error) {
+	return u.expenseRepo.GetTotalSpendingByCategory()
+}
+
+func (u *expenseUseCase) AddReceipt(expenseID string, receiptPath string) error {
+	oid, err := primitive.ObjectIDFromHex(expenseID)
+	if err != nil {
+		return err
+	}
+
+	expense, err := u.expenseRepo.FindByID(oid)
+	if err != nil {
+		return err
+	}
+
+	expense.ReceiptURL = receiptPath
+	expense.UpdatedAt = time.Now()
 
 	return u.expenseRepo.Update(expense)
 }
