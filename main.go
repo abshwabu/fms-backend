@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 
 	"fms/Delivery/routers"
 	infrastructure "fms/Infrastructure"
@@ -37,6 +38,11 @@ func main() {
 	routers.SetupExpenseRoutes(r, db)
 	routers.SetupCashRequestRoutes(r, db)
 
-	log.Println("Server running on :8081")
-	log.Fatal(http.ListenAndServe(":8081", r))
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8081"
+	}
+
+	log.Printf("Server running on :%s", port)
+	log.Fatal(http.ListenAndServe(":"+port, r))
 }

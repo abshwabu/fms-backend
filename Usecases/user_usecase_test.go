@@ -27,7 +27,14 @@ func (m *MockUserRepo) GetUserByUsername(name string) (*domain.User, error) {
 	return args.Get(0).(*domain.User), args.Error(1)
 }
 
-func (m *MockUserRepo) GetUserByEmail(e string) (*domain.User, error)           { return nil, nil }
+func (m *MockUserRepo) GetUserByEmail(e string) (*domain.User, error) {
+	args := m.Called(e)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*domain.User), args.Error(1)
+}
+
 func (m *MockUserRepo) GetUserByID(id primitive.ObjectID) (*domain.User, error) { return nil, nil }
 func (m *MockUserRepo) GetAllUsers() ([]domain.User, error)                     { return nil, nil }
 
@@ -62,7 +69,7 @@ func TestRegister_Success(t *testing.T) {
 	mockJWT := new(MockJWT)
 	usecase := NewUserUsecase(mockRepo, mockPwd, mockJWT)
 
-	mockRepo.On("GetUserByUsername", "newuser").Return(nil, nil)
+	mockRepo.On("GetUserByEmail", "test@test.com").Return(nil, nil)
 
 	mockPwd.On("HashPassword", "password123").Return("hashed_secret", nil)
 
@@ -86,14 +93,15 @@ func TestLogin_Success(t *testing.T) {
 
 	existingUser := &domain.User{
 		Name:     "existing",
+		Email:    "existing@test.com",
 		Password: "hashed_password",
 	}
 
-	mockRepo.On("GetUserByUsername", "existing").Return(existingUser, nil)
+	mockRepo.On("GetUserByEmail", "existing@test.com").Return(existingUser, nil)
 	mockPwd.On("CheckPasswordHash", "password123", "hashed_password").Return(true)
 	mockJWT.On("GenerateToken", existingUser).Return("valid_token_123", nil)
 
-	token, err := usecase.Login("existing", "password123")
+	token, err := usecase.Login("existing@test.com", "password123")
 
 	assert.NoError(t, err)
 	assert.Equal(t, "valid_token_123", token)
