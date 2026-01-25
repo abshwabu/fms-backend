@@ -1,3 +1,21 @@
+// @title Finance Management System (FMS) API
+// @version 1.0
+// @description This is a Finance Management System API server.
+// @termsOfService http://swagger.io/terms/
+
+// @contact.name API Support
+// @contact.url http://www.swagger.io/support
+// @contact.email support@swagger.io
+
+// @license.name Apache 2.0
+// @license.url http://www.apache.org/licenses/LICENSE-2.0.html
+
+// @host localhost:8081
+// @BasePath /
+
+// @securityDefinitions.apikey ApiKeyAuth
+// @in header
+// @name Authorization
 package main
 
 import (
@@ -6,11 +24,13 @@ import (
 	"net/http"
 	"os"
 
+	_ "fms/docs"
 	"fms/Delivery/routers"
 	infrastructure "fms/Infrastructure"
 
 	"github.com/gorilla/mux"
 	"github.com/joho/godotenv"
+	httpSwagger "github.com/swaggo/http-swagger"
 )
 
 func main() {
@@ -32,6 +52,10 @@ func main() {
 
 	r := mux.NewRouter()
 	r.Use(infrastructure.LoggingMiddleware)
+
+	// Swagger documentation
+	r.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)
+	r.Handle("/", http.RedirectHandler("/swagger/index.html", http.StatusMovedPermanently))
 
 	routers.SetupUserRoutes(r, db)
 	routers.SetupBudgetRoutes(r, db)

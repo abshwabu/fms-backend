@@ -1,0 +1,641 @@
+basePath: /
+definitions:
+  domain.Budget:
+    properties:
+      amount:
+        type: number
+      approved_by:
+        type: string
+      created_at:
+        type: string
+      created_by:
+        type: string
+      department:
+        type: string
+      id:
+        type: string
+      period_end:
+        type: string
+      period_start:
+        type: string
+      remaining_balance:
+        type: number
+      spent_amount:
+        type: number
+      status:
+        $ref: '#/definitions/domain.BudgetStatus'
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  domain.BudgetStatus:
+    enum:
+    - pending
+    - approved
+    - rejected
+    type: string
+    x-enum-varnames:
+    - BudgetPending
+    - BudgetApproved
+    - BudgetRejected
+  domain.CashRequest:
+    properties:
+      amount:
+        type: number
+      approved_by:
+        type: string
+      budget_id:
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      disbursed_by:
+        type: string
+      id:
+        type: string
+      status:
+        $ref: '#/definitions/domain.CashRequestStatus'
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  domain.CashRequestStatus:
+    enum:
+    - pending
+    - approved
+    - disbursed
+    - rejected
+    type: string
+    x-enum-varnames:
+    - CashPending
+    - CashApproved
+    - CashDisbursed
+    - CashRejected
+  domain.Expense:
+    properties:
+      amount:
+        type: number
+      budget_id:
+        type: string
+      category:
+        type: string
+      created_at:
+        type: string
+      department:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      receipt_url:
+        type: string
+      status:
+        $ref: '#/definitions/domain.ExpenseStatus'
+      updated_at:
+        type: string
+      user_id:
+        type: string
+      verified_at:
+        type: string
+      verified_by:
+        type: string
+    type: object
+  domain.ExpenseStatus:
+    enum:
+    - pending
+    - verified
+    - rejected
+    type: string
+    x-enum-varnames:
+    - ExpensePending
+    - ExpenseVerified
+    - ExpenseRejected
+  domain.User:
+    properties:
+      created_at:
+        type: string
+      department:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      role:
+        $ref: '#/definitions/domain.UserRole'
+      updated_at:
+        type: string
+    type: object
+  domain.UserRole:
+    enum:
+    - Finance
+    - Staff
+    - Admin
+    type: string
+    x-enum-varnames:
+    - RoleFinance
+    - RoleStaff
+    - RoleAdmin
+host: localhost:8081
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: This is a Finance Management System API server.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Finance Management System (FMS) API
+  version: "1.0"
+paths:
+  /budgets:
+    get:
+      description: Get a list of all budgets.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Budget'
+            type: array
+      security:
+      - ApiKeyAuth: []
+      summary: List all budgets
+      tags:
+      - budgets
+    post:
+      consumes:
+      - application/json
+      description: Create a new budget for a department.
+      parameters:
+      - description: Budget object
+        in: body
+        name: budget
+        required: true
+        schema:
+          $ref: '#/definitions/domain.Budget'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/domain.Budget'
+        "400":
+          description: Invalid request payload
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      security:
+      - ApiKeyAuth: []
+      summary: Create a new budget
+      tags:
+      - budgets
+  /budgets/{id}:
+    get:
+      description: Get details of a specific budget by ID.
+      parameters:
+      - description: Budget ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Budget'
+        "404":
+          description: Not found
+          schema:
+            type: string
+      security:
+      - ApiKeyAuth: []
+      summary: Get budget details
+      tags:
+      - budgets
+  /budgets/{id}/approve:
+    post:
+      description: Approve a budget (Finance or Admin only).
+      parameters:
+      - description: Budget ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: 'Forbidden: Only Finance or Admin can approve budgets'
+          schema:
+            type: string
+      security:
+      - ApiKeyAuth: []
+      summary: Approve a budget
+      tags:
+      - budgets
+  /budgets/{id}/summary:
+    get:
+      description: Get a formatted summary of a budget.
+      parameters:
+      - description: Budget ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not found
+          schema:
+            type: string
+      security:
+      - ApiKeyAuth: []
+      summary: Get budget summary
+      tags:
+      - budgets
+  /cash-requests:
+    get:
+      description: Get a list of all cash requests.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.CashRequest'
+            type: array
+      security:
+      - ApiKeyAuth: []
+      summary: List all cash requests
+      tags:
+      - cash_requests
+    post:
+      consumes:
+      - application/json
+      description: Create a new cash request for a budget.
+      parameters:
+      - description: Cash Request object
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/domain.CashRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/domain.CashRequest'
+        "400":
+          description: Invalid JSON
+          schema:
+            type: string
+      security:
+      - ApiKeyAuth: []
+      summary: Create a cash request
+      tags:
+      - cash_requests
+  /cash-requests/{id}/approve:
+    post:
+      description: Approve a cash request (Manager only).
+      parameters:
+      - description: Cash Request ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: 'Forbidden: Only Manager can approve cash requests'
+          schema:
+            type: string
+      security:
+      - ApiKeyAuth: []
+      summary: Approve a cash request
+      tags:
+      - cash_requests
+  /cash-requests/{id}/disburse:
+    post:
+      description: Disburse funds for an approved cash request (Finance only).
+      parameters:
+      - description: Cash Request ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: 'Forbidden: Only Finance can disburse cash requests'
+          schema:
+            type: string
+      security:
+      - ApiKeyAuth: []
+      summary: Disburse a cash request
+      tags:
+      - cash_requests
+  /expenses:
+    get:
+      description: Get a list of expenses (Admin sees all, others see their own).
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Expense'
+            type: array
+      security:
+      - ApiKeyAuth: []
+      summary: List all expenses
+      tags:
+      - expenses
+    post:
+      consumes:
+      - application/json
+      description: Submit a new expense for a budget.
+      parameters:
+      - description: Expense object
+        in: body
+        name: expense
+        required: true
+        schema:
+          $ref: '#/definitions/domain.Expense'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 'message: Expense created successfully'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid request payload
+          schema:
+            type: string
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+      security:
+      - ApiKeyAuth: []
+      summary: Create an expense
+      tags:
+      - expenses
+  /expenses/{id}:
+    get:
+      description: Get details of a specific expense by ID.
+      parameters:
+      - description: Expense ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Expense'
+        "404":
+          description: Expense not found
+          schema:
+            type: string
+      security:
+      - ApiKeyAuth: []
+      summary: Get expense details
+      tags:
+      - expenses
+  /expenses/{id}/receipt:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Upload a file receipt for an expense.
+      parameters:
+      - description: Expense ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Receipt file
+        in: formData
+        name: receipt
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: receipt_url
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Upload a receipt
+      tags:
+      - expenses
+  /expenses/{id}/verify:
+    post:
+      consumes:
+      - application/json
+      description: Approve or Reject an expense (Finance or Admin only).
+      parameters:
+      - description: Expense ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Action (Approve/Reject)
+        in: body
+        name: action
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'message: Expense verification processed successfully'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: 'Forbidden: Only Finance can verify expenses'
+          schema:
+            type: string
+      security:
+      - ApiKeyAuth: []
+      summary: Verify an expense
+      tags:
+      - expenses
+  /expenses/report:
+    get:
+      description: Get total spending aggregated across budgets.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get spending report
+      tags:
+      - expenses
+  /users:
+    get:
+      description: Get a list of all registered users (Admin only).
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.User'
+            type: array
+        "403":
+          description: 'Forbidden: Only Admin can list users'
+          schema:
+            type: string
+      security:
+      - ApiKeyAuth: []
+      summary: List all users
+      tags:
+      - users
+  /users/login:
+    post:
+      consumes:
+      - application/json
+      description: Log in with email and password to receive a JWT token.
+      parameters:
+      - description: Login credentials
+        in: body
+        name: login
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: token
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Invalid credentials
+          schema:
+            type: string
+      summary: User login
+      tags:
+      - users
+  /users/profile:
+    get:
+      description: Get the profile of the currently authenticated user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.User'
+        "404":
+          description: User not found
+          schema:
+            type: string
+      security:
+      - ApiKeyAuth: []
+      summary: Get user profile
+      tags:
+      - users
+  /users/register:
+    post:
+      consumes:
+      - application/json
+      description: Register a new user with name, email, password, and department.
+        Role defaults to Staff.
+      parameters:
+      - description: User registration info
+        in: body
+        name: user
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/domain.User'
+        "400":
+          description: Invalid request payload
+          schema:
+            type: string
+        "409":
+          description: Email already exists
+          schema:
+            type: string
+      summary: Register a new user
+      tags:
+      - users
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

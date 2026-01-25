@@ -20,6 +20,18 @@ func NewExpenseController(u Domain.ExpenseUseCase) *ExpenseController {
 	}
 }
 
+// Create godoc
+// @Summary Create an expense
+// @Description Submit a new expense for a budget.
+// @Tags expenses
+// @Accept json
+// @Produce json
+// @Security ApiKeyAuth
+// @Param expense body Domain.Expense true "Expense object"
+// @Success 201 {object} map[string]string "message: Expense created successfully"
+// @Failure 400 {string} string "Invalid request payload"
+// @Failure 401 {string} string "Unauthorized"
+// @Router /expenses [post]
 func (c *ExpenseController) Create(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
@@ -45,6 +57,14 @@ func (c *ExpenseController) Create(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]string{"message": "Expense created successfully"})
 }
 
+// GetAll godoc
+// @Summary List all expenses
+// @Description Get a list of expenses (Admin sees all, others see their own).
+// @Tags expenses
+// @Produce json
+// @Security ApiKeyAuth
+// @Success 200 {array} Domain.Expense
+// @Router /expenses [get]
 func (c *ExpenseController) GetAll(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
@@ -65,6 +85,16 @@ func (c *ExpenseController) GetAll(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(expenses)
 }
 
+// GetByID godoc
+// @Summary Get expense details
+// @Description Get details of a specific expense by ID.
+// @Tags expenses
+// @Produce json
+// @Security ApiKeyAuth
+// @Param id path string true "Expense ID"
+// @Success 200 {object} Domain.Expense
+// @Failure 404 {string} string "Expense not found"
+// @Router /expenses/{id} [get]
 func (c *ExpenseController) GetByID(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
@@ -80,6 +110,18 @@ func (c *ExpenseController) GetByID(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(expense)
 }
 
+// Verify godoc
+// @Summary Verify an expense
+// @Description Approve or Reject an expense (Finance or Admin only).
+// @Tags expenses
+// @Accept json
+// @Produce json
+// @Security ApiKeyAuth
+// @Param id path string true "Expense ID"
+// @Param action body object true "Action (Approve/Reject)"
+// @Success 200 {object} map[string]string "message: Expense verification processed successfully"
+// @Failure 403 {string} string "Forbidden: Only Finance can verify expenses"
+// @Router /expenses/{id}/verify [post]
 func (c *ExpenseController) Verify(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
@@ -115,6 +157,14 @@ func (c *ExpenseController) Verify(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]string{"message": "Expense verification processed successfully"})
 }
 
+// GetReport godoc
+// @Summary Get spending report
+// @Description Get total spending aggregated across budgets.
+// @Tags expenses
+// @Produce json
+// @Security ApiKeyAuth
+// @Success 200 {object} map[string]interface{}
+// @Router /expenses/report [get]
 func (c *ExpenseController) GetReport(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
@@ -127,6 +177,17 @@ func (c *ExpenseController) GetReport(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(report)
 }
 
+// UploadReceipt godoc
+// @Summary Upload a receipt
+// @Description Upload a file receipt for an expense.
+// @Tags expenses
+// @Accept multipart/form-data
+// @Produce json
+// @Security ApiKeyAuth
+// @Param id path string true "Expense ID"
+// @Param receipt formData file true "Receipt file"
+// @Success 200 {object} map[string]string "receipt_url"
+// @Router /expenses/{id}/receipt [post]
 func (c *ExpenseController) UploadReceipt(w http.ResponseWriter, r *http.Request) {
 	// Expect multipart/form-data with file field `receipt`
 	r.ParseMultipartForm(10 << 20) // 10MB max

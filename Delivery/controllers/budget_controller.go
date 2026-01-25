@@ -19,6 +19,18 @@ func NewBudgetController(u usecases.BudgetUsecase) *BudgetController {
 	return &BudgetController{budgetUsecase: u}
 }
 
+// CreateBudget godoc
+// @Summary Create a new budget
+// @Description Create a new budget for a department.
+// @Tags budgets
+// @Accept json
+// @Produce json
+// @Security ApiKeyAuth
+// @Param budget body domain.Budget true "Budget object"
+// @Success 201 {object} domain.Budget
+// @Failure 400 {string} string "Invalid request payload"
+// @Failure 500 {string} string "Internal Server Error"
+// @Router /budgets [post]
 func (c *BudgetController) CreateBudget(w http.ResponseWriter, r *http.Request) {
 	var b domain.Budget
 	if err := json.NewDecoder(r.Body).Decode(&b); err != nil {
@@ -35,6 +47,16 @@ func (c *BudgetController) CreateBudget(w http.ResponseWriter, r *http.Request) 
 	json.NewEncoder(w).Encode(b)
 }
 
+// ApproveBudget godoc
+// @Summary Approve a budget
+// @Description Approve a budget (Finance or Admin only).
+// @Tags budgets
+// @Produce json
+// @Security ApiKeyAuth
+// @Param id path string true "Budget ID"
+// @Success 200 {object} map[string]string
+// @Failure 403 {string} string "Forbidden: Only Finance or Admin can approve budgets"
+// @Router /budgets/{id}/approve [post]
 func (c *BudgetController) ApproveBudget(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	budgetID := vars["id"]
@@ -52,12 +74,30 @@ func (c *BudgetController) ApproveBudget(w http.ResponseWriter, r *http.Request)
 	json.NewEncoder(w).Encode(map[string]string{"message": "Budget approved successfully"})
 }
 
+// ListBudgets godoc
+// @Summary List all budgets
+// @Description Get a list of all budgets.
+// @Tags budgets
+// @Produce json
+// @Security ApiKeyAuth
+// @Success 200 {array} domain.Budget
+// @Router /budgets [get]
 func (c *BudgetController) ListBudgets(w http.ResponseWriter, r *http.Request) {
 	budgets, _ := c.budgetUsecase.GetAllBudgets()
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(budgets)
 }
 
+// GetBudget godoc
+// @Summary Get budget details
+// @Description Get details of a specific budget by ID.
+// @Tags budgets
+// @Produce json
+// @Security ApiKeyAuth
+// @Param id path string true "Budget ID"
+// @Success 200 {object} domain.Budget
+// @Failure 404 {string} string "Not found"
+// @Router /budgets/{id} [get]
 func (c *BudgetController) GetBudget(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	oid, _ := primitive.ObjectIDFromHex(vars["id"])
@@ -71,6 +111,16 @@ func (c *BudgetController) GetBudget(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(b)
 }
 
+// GetBudgetSummary godoc
+// @Summary Get budget summary
+// @Description Get a formatted summary of a budget.
+// @Tags budgets
+// @Produce json
+// @Security ApiKeyAuth
+// @Param id path string true "Budget ID"
+// @Success 200 {object} map[string]interface{}
+// @Failure 404 {string} string "Not found"
+// @Router /budgets/{id}/summary [get]
 func (c *BudgetController) GetBudgetSummary(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	oid, _ := primitive.ObjectIDFromHex(vars["id"])
