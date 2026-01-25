@@ -1,0 +1,5 @@
+.env
+fms-api
+go.log
+bin/
+vendor/

@@ -9,9 +9,15 @@ import (
 	infrastructure "fms/Infrastructure"
 
 	"github.com/gorilla/mux"
+	"github.com/joho/godotenv"
 )
 
 func main() {
+	err := godotenv.Load()
+	if err != nil {
+		log.Println("No .env file found")
+	}
+
 	fmt.Println("Finance Management System (FMS) API")
 
 	infrastructure.ConnectDB()
